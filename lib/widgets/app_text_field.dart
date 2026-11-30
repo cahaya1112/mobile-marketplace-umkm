@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/app_motion.dart';
 import '../theme/app_colors.dart';
 
-/// Label kecil di atas field, huruf kapital dengan letter-spacing lebar
-/// supaya hirarki tipe jelas (judul vs label vs isi).
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -15,9 +13,12 @@ class AppTextField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.prefixIcon,
+    this.suffixIcon,
     this.enabled = true,
     this.onSubmitted,
+    this.onChanged,
     this.autofillHints,
+    this.errorText,
   });
 
   final String label;
@@ -27,9 +28,12 @@ class AppTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final IconData? prefixIcon;
+  final Widget? suffixIcon;
   final bool enabled;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final Iterable<String>? autofillHints;
+  final String? errorText;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -47,8 +51,8 @@ class _AppTextFieldState extends State<AppTextField> {
           widget.label.toUpperCase(),
           style: const TextStyle(
             fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.3,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.2,
             color: AppColors.inkMuted,
           ),
         ),
@@ -60,8 +64,9 @@ class _AppTextFieldState extends State<AppTextField> {
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           onSubmitted: widget.onSubmitted,
+          onChanged: widget.onChanged,
           autofillHints: widget.autofillHints,
-          cursorColor: AppColors.accent,
+          cursorColor: AppColors.primary,
           style: const TextStyle(
             fontSize: 14.5,
             fontWeight: FontWeight.w500,
@@ -69,6 +74,7 @@ class _AppTextFieldState extends State<AppTextField> {
           ),
           decoration: InputDecoration(
             hintText: widget.hintText,
+            errorText: widget.errorText,
             prefixIcon: widget.prefixIcon == null
                 ? null
                 : Padding(
@@ -79,12 +85,10 @@ class _AppTextFieldState extends State<AppTextField> {
                       color: AppColors.inkFaint,
                     ),
                   ),
-            suffixIcon: !widget.obscureText
-                ? null
-                : IconButton(
+            suffixIcon: widget.obscureText
+                ? IconButton(
                     splashRadius: 20,
                     onPressed: () => setState(() => _obscured = !_obscured),
-                    // Ikon berganti dengan fade singkat, bukan lompat.
                     icon: AnimatedSwitcher(
                       duration: AppMotion.fast,
                       transitionBuilder: (child, animation) =>
@@ -98,7 +102,8 @@ class _AppTextFieldState extends State<AppTextField> {
                         color: AppColors.inkMuted,
                       ),
                     ),
-                  ),
+                  )
+                : widget.suffixIcon,
           ),
         ),
       ],

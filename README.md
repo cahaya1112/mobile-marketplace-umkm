@@ -1,122 +1,299 @@
-# Rinjani Rental — Aplikasi Mobile (Kerangka Awal)
+# Pasar UMKM — Aplikasi Mobile Marketplace UMKM
 
-Kerangka awal **aplikasi mobile Flutter** untuk proyek integrasi sistem **Rinjani Rental**, dikerjakan oleh **Anggota B**.
+Aplikasi mobile Flutter untuk **Marketplace Produk UMKM Multi-Client** berbasis
+Laravel. Aplikasi ini adalah client dari marketplace web: produk, kategori,
+detail produk, dan profil UMKM diambil langsung dari REST API Laravel dan
+database MySQL yang sama. Tidak ada katalog dummy.
 
-Saat ini aplikasi baru mencakup fondasi: tema UI, alur **Login → Home → Logout**, penyimpanan token, dan lapisan layanan HTTP. Semua data masih **simulasi/dummy** — belum terhubung ke REST API Laravel Sanctum milik **Anggota A**. Integrasi nyata dikerjakan pada tahap berikutnya setelah kontrak JSON final disepakati.
+> Proyek ini merupakan transformasi aplikasi Flutter **Rinjani Rental** menjadi
+> **Pasar UMKM**. Seluruh branding, alur, dan fitur rental sudah diganti.
 
-**Alur yang sudah bisa dicoba (mode dummy):**
-- Splash → cek token tersimpan → Login atau langsung ke Home
-- Login: email apa pun yang valid + kata sandi `rinjani123`
-- Home: identitas sesi, token ter-mask, tombol **Uji koneksi API**, tombol **Keluar**
+## Identitas Aplikasi
 
----
-
-## Prasyarat
-
-| Kebutuhan | Keterangan |
+| Item | Nilai |
 | --- | --- |
-| **Flutter SDK** | Stable, sudah tercatat jalan di Flutter 3.47.7 / Dart 3.13.5 |
-| **Dart** | Ikut terpasang bersama Flutter SDK |
-| **Android Emulator / HP fisik** | Emulator Android Studio (disarankan) atau perangkat Android dengan USB debugging aktif |
-| **Koneksi internet** | Diperlukan sekali saat `flutter pub get` (mengunduh package) |
+| Nama | **Pasar UMKM** |
+| Tagline | Marketplace Produk UMKM |
+| Peran pengguna | Pembeli (PEMBELI) |
+| Platform | Android, iOS, Flutter Web |
+| Bahasa UI | Indonesia |
+| Warna utama | Green Bamboo `#3A5A40`, Brown Woven `#D4A373`, Cream Milk `#FAEDCD`, Charcoal Black `#000000` |
 
-Cek instalasi:
+## Teknologi
+
+- Flutter 3.47 / Dart 3.13
+- `http` — komunikasi REST API
+- `flutter_secure_storage` — penyimpanan token, bukan SharedPreferences
+- `google_fonts` — tipografi Plus Jakarta Sans
+- State management bawaan Flutter (`ChangeNotifier` + `ListenableBuilder`),
+  tanpa dependency state management tambahan
+- Backend: Laravel + MySQL (proyek `marketplace-umkm-multi-client`)
+
+## Struktur Folder
+
+```text
+lib/
+├── main.dart                     # Composition root (DI service + repository)
+├── app.dart                      # MaterialApp + AuthGate (splash/login/shell)
+├── core/
+│   ├── config/api_config.dart    # Base URL, origin media, override dart-define
+│   ├── config/app_constants.dart # Identitas aplikasi
+│   ├── network/api_client.dart   # HTTP, header, timeout, error mapping
+│   ├── network/api_exception.dart
+│   ├── utils/                    # Rupiah, validasi, ikon kategori
+│   ├── app_motion.dart
+│   └── app_route.dart
+├── data/
+│   ├── services/auth_service.dart
+│   ├── services/catalog_service.dart
+│   ├── repositories/auth_repository.dart
+│   └── repositories/catalog_repository.dart
+├── models/
+│   ├── app_user.dart
+│   ├── auth_session.dart
+│   ├── product.dart
+│   ├── product_category.dart
+│   ├── store.dart
+│   └── catalog_page.dart
+├── providers/
+│   ├── auth_controller.dart
+│   ├── catalog_controller.dart
+│   └── home_controller.dart
+├── screens/
+│   ├── splash_screen.dart
+│   ├── main_shell.dart
+│   ├── auth/login_screen.dart
+│   ├── home/home_screen.dart
+│   ├── catalog/catalog_screen.dart
+│   ├── product/product_detail_screen.dart
+│   ├── cart/cart_screen.dart
+│   ├── orders/orders_screen.dart
+│   └── profile/profile_screen.dart
+├── theme/
+│   ├── app_colors.dart
+│   └── app_theme.dart
+└── widgets/
+    ├── product_card.dart
+    ├── product_image.dart
+    ├── state_view.dart
+    ├── unavailable_feature_view.dart
+    ├── brand_mark.dart
+    └── ...
+```
+
+## Fitur
+
+| Fitur | Status | Keterangan |
+| --- | --- | --- |
+| Splash screen | Selesai | Identitas Pasar UMKM, memeriksa sesi tersimpan, jeda minimum 900 ms. |
+| Login email/password | Client selesai, backend belum aktif | Memanggil `POST /api/auth/login`, menyimpan token aman, menampilkan error 401/403/404/422/500. Route backend saat ini 404. |
+| Logout | Selesai | Konfirmasi dialog, mencabut token server bila endpoint tersedia, selalu menghapus token lokal. |
+| Auto-login | Selesai | Token dipulihkan dari secure storage dan divalidasi ke `/api/auth/me` atau fallback `/api/user`. |
+| Mode jelajah | Selesai | Pengguna dapat membuka katalog tanpa login karena API katalog bersifat publik. |
+| Home | Selesai | Brand, banner UMKM, kategori dari API, produk terbaru dari API, navigasi ke katalog/keranjang/pesanan/profil. |
+| Katalog | Selesai | Data asli, grid responsif, pencarian debounce, filter kategori, filter ketersediaan, pagination infinite scroll, pull-to-refresh. |
+| Detail produk | Selesai | Gambar, nama, harga retail, deskripsi, kategori, stok, berat, dan profil UMKM dari API. |
+| Profil UMKM | Selesai | Bottom sheet berisi deskripsi, alamat, kontak (dapat disalin), jumlah produk. |
+| Profil pengguna | Selesai | Nama, email, peran, token ter-mask, base URL API, periksa sesi, logout. |
+| Keranjang | Belum tersedia | Backend belum punya API mobile; tidak diisi data palsu. |
+| Pesanan | Belum tersedia | Route web `/pesanan-saya` belum diekspos sebagai API token. |
+| Checkout/pembayaran | Belum tersedia | Hanya route web sesi + CSRF. |
+
+## Konfigurasi Base URL
+
+Base URL terpusat di `lib/core/config/api_config.dart` dan dapat diganti tanpa
+mengedit kode:
 
 ```bash
-flutter --version
-flutter doctor
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
 ```
 
----
+Nilai default:
 
-## Cara Menjalankan
+| Target | Base URL |
+| --- | --- |
+| Android Emulator | `http://10.0.2.2:8000/api` |
+| iOS Simulator / desktop | `http://127.0.0.1:8000/api` |
+| Flutter Web | `http://127.0.0.1:8000/api` |
+| HP fisik | Wajib override dengan IP LAN komputer |
 
-### 1. Clone & masuk ke direktori proyek
-
-```bash
-git clone https://github.com/Raido53/mobile-rinjani-rental-guide.git
-cd mobile-rinjani-rental-guide
-```
-
-### 2. Unduh package
-
-```bash
-flutter pub get
-```
-
-Package utama yang dipakai kerangka ini: `http` (panggilan REST), `flutter_secure_storage` (penyimpanan token Sanctum), `google_fonts` (tipografi Plus Jakarta Sans).
-
-### 3. Cek perangkat yang tersedia
-
-```bash
-flutter devices
-```
-
-Jika emulator belum muncul, jalankan dulu emulator dari Android Studio (Device Manager), lalu ulangi perintah di atas.
-
-### 4. Jalankan aplikasi
-
-```bash
-flutter run
-```
-
-Jika lebih dari satu perangkat terdeteksi, pilih dengan `flutter run -d <device-id>`.
-
----
-
-## Catatan Konfigurasi Awal
-
-Pengaturan alamat API **belum dipisah ke file tersendiri**. Untuk sementara letaknya di bagian atas kelas `ApiService`:
-
-**`lib/data/api_service.dart`**
-
-```dart
-static const String baseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:8000/api',
-);
-
-static const bool useDummyApi = bool.fromEnvironment(
-  'USE_DUMMY_API',
-  defaultValue: true,
-);
-```
-
-- `10.0.2.2:8000` adalah alamat `localhost` komputer dari dalam **emulator Android**. Untuk HP fisik, ganti dengan IP LAN komputer (mis. `http://192.168.1.10:8000/api`).
-- Nilai bisa ditimpa tanpa mengubah kode:
+Contoh HP fisik:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api
 ```
 
-- Saat endpoint Laravel Sanctum Anggota A siap, matikan mode dummy:
+`http://10.0.2.2` adalah alias `localhost` komputer dari dalam emulator
+Android. Pastikan HP dan komputer berada di jaringan yang sama, lalu jalankan
+Laravel dengan host `0.0.0.0`:
 
 ```bash
-flutter run --dart-define=USE_DUMMY_API=false
+php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-Tiga titik `// TODO: Sambungkan ke endpoint Anggota A` di file yang sama menandai bagian yang perlu disesuaikan dengan kontrak JSON final: `POST /login`, `GET /me`, dan `POST /logout`.
+Aplikasi sudah mengaktifkan izin internet dan cleartext HTTP untuk pengembangan
+lokal di Android (`android:usesCleartextTraffic="true"`) serta ATS lokal di iOS.
+Untuk produksi gunakan HTTPS.
 
----
+## Cara Menjalankan
 
-## Status Pengembangan
+### 1. Jalankan backend Laravel
 
-- [x] Struktur folder dasar & tema UI modern
-- [x] Simulasi alur Login & Home
-- [ ] Integrasi endpoint REST API Laravel Sanctum (menunggu kontrak API final)
-
----
-
-## Struktur Singkat
-
+```bash
+cd "D:\MOBILE(inter)\marketplace-umkm-multi-client"
+php artisan serve --host=0.0.0.0 --port=8000
 ```
-lib/
-├── app.dart                  # MaterialApp & tema
-├── main.dart                 # Entry point
-├── core/                     # Durasi animasi & transisi halaman
-├── data/                     # ApiService + AuthRepository (secure storage)
-├── models/                   # AppUser, AuthSession
-├── screens/                  # Splash, Login, Home
-├── theme/                    # Palet warna & ThemeData
-└── widgets/                  # Tombol, input, banner, animasi bersama
+
+Pastikan database MySQL sudah dimigrasikan dan di-seed. Akun pembeli dapat
+dilihat di `database/seeders/DatabaseSeeder.php`. Jangan menaruh kredensial
+database di aplikasi Flutter.
+
+### 2. Jalankan aplikasi Flutter
+
+```bash
+cd "D:\MOBILE(inter)\mobile-rinjani-rental-guide"
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+```
+
+Untuk Flutter Web:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000/api
+```
+
+### 3. Flutter Web dan CORS
+
+Laravel proyek ini belum memiliki `config/cors.php`. Browser akan memblokir
+request lintas origin (`localhost:xxxx` → `localhost:8000`). Pilihan:
+
+- Uji dengan Chrome flag `--disable-web-security` (hanya untuk pengembangan), atau
+- Tambahkan konfigurasi CORS di backend yang mengizinkan origin Flutter Web.
+
+Android dan iOS tidak memerlukan CORS.
+
+## Menghubungkan ke Laravel
+
+1. Jalankan Laravel di port `8000`.
+2. Tentukan base URL sesuai perangkat.
+3. Buka aplikasi. Splash akan memeriksa sesi.
+4. Pilih **Jelajahi katalog tanpa masuk** untuk menguji katalog publik, atau
+   login jika endpoint auth mobile sudah tersedia.
+5. Katalog, kategori, detail produk, dan profil UMKM langsung berasal dari
+   database marketplace.
+
+### Login backend
+
+Saat audit, `POST /api/auth/login` mengembalikan **HTTP 404**. Route
+`app/Modules/Auth/Routes/api.php` belum dimuat karena `AuthServiceProvider`
+tidak terdaftar, dan `AuthController` yang ada adalah login sesi web (redirect),
+bukan penerbit Sanctum token. Aplikasi **tidak mengarang token** dan tidak
+memakai login dummy. Detail perbaikan backend ada di
+[`API_INTEGRATION.md`](API_INTEGRATION.md).
+
+## Endpoint yang Digunakan
+
+| Fitur | Method | Endpoint | Status uji |
+| --- | --- | --- | --- |
+| Login | POST | `/api/auth/login` | 404 — backend belum aktif |
+| Logout | POST | `/api/auth/logout` | 404 — backend belum aktif |
+| Profil sesi | GET | `/api/auth/me` → fallback `/api/user` | `/api/user` aktif (401 tanpa token) |
+| Katalog | GET | `/api/catalog/produk` | 200 |
+| Pencarian/filter | GET | `/api/catalog/produk?q=&kategori=&ketersediaan=&page=&per_page=` | 200 |
+| Detail produk | GET | `/api/catalog/produk/{id}` | 200 |
+| Kategori | GET | `/api/catalog/kategori` | 200 |
+| Profil UMKM | GET | `/api/catalog/umkm/{id}` | 200 |
+| Keranjang | — | route web `/keranjang` | tidak dipakai |
+| Pesanan | — | route web `/pesanan-saya` | tidak dipakai |
+
+Tabel lengkap dan contoh JSON ada di [`API_INTEGRATION.md`](API_INTEGRATION.md).
+
+## Hasil Pengujian
+
+Perintah dan hasil:
+
+```text
+flutter pub get    -> Berhasil (Got dependencies)
+flutter analyze    -> No issues found!
+flutter test       -> 11 tests passed
+```
+
+Pengujian manual API Laravel (server lokal):
+
+| Uji | Hasil |
+| --- | --- |
+| `GET /api/catalog/produk?per_page=2` | 200, 2 produk, `meta.total=7` |
+| `GET /api/catalog/produk/7` | 200, produk "Kursi Rotan" |
+| `GET /api/catalog/kategori` | 200, 3 kategori |
+| `GET /api/catalog/umkm/1` | 200, "Anyaman Bambu Sari" |
+| `POST /api/auth/login` | 404 (belum terdaftar) |
+| `GET /api/user` tanpa token | 401 (Sanctum aktif) |
+
+Unit test mencakup parsing produk nyata, pagination, user Eloquent, format
+rupiah, query pencarian/filter, parsing token login, error 404, dan fallback
+profil `/api/user`.
+
+### Uji end-to-end Flutter Web ke backend nyata
+
+Dijalankan pada `http://127.0.0.1:8080` dengan `API_BASE_URL` menunjuk server
+Laravel `8000` (lewat proxy CORS sementara khusus pengujian, karena backend
+belum punya `config/cors.php`):
+
+| Alur | Hasil |
+| --- | --- |
+| Splash & layar login | Tampil dengan branding Pasar UMKM, validasi email/kata sandi berjalan ("Email wajib diisi", "Kata sandi wajib diisi"). |
+| Mode jelajah | Berhasil masuk tanpa token. |
+| Home | Menampilkan 7 produk asli, kategori Anyaman/Furnitur/Rotan, harga, stok, dan nama UMKM dari API. |
+| Katalog | 7 produk dari API, filter kategori dan ketersediaan tampil. |
+| Pencarian | Kata kunci `rotan` menyaring 7 → **3 produk** (Kursi Rotan, Lampu Rotan, Keranjang Rotan). |
+| Filter kategori | Kategori `Anyaman` menyaring 7 → **4 produk** (termasuk "Lampu Bambu" yang tidak muncul di daftar awal). |
+| Detail produk | "Kursi Rotan" menampilkan Rp 350.000, stok 16, berat 4 kg, deskripsi, dan UMKM "Anyaman Bambu Sari" dari API. |
+| Keranjang | Menampilkan status "belum tersedia" dengan alasan backend, tanpa data palsu. |
+| Pesanan | Menampilkan status "belum tersedia" dengan alasan backend, tanpa data palsu. |
+| Profil | Mode Jelajah, token "Belum ada sesi", API Laravel, dan status katalog terhubung tampil benar. |
+
+Catatan: pengiriman form login lewat browser otomatis tidak dapat diandalkan
+karena input tersembunyi Flutter Web tidak tersinkron dengan controller saat
+diisi oleh alat otomasi. Kontrak login, pesan error 404/401/422, dan fallback
+profil sudah diuji lewat unit test; endpoint backend tetap 404 sebagaimana
+dicatat di [`API_INTEGRATION.md`](API_INTEGRATION.md).
+
+## Fitur yang Belum Tersedia dan Alasannya
+
+1. **Login token** — endpoint belum terdaftar di backend. Client sudah siap
+   terhadap kontrak `/api/auth/login`; lihat langkah perbaikan di
+   `API_INTEGRATION.md`.
+2. **Keranjang** — controller dan route hanya tersedia sebagai route web
+   (`web` + `auth` + CSRF), bukan API token. Tidak ada data keranjang lokal
+   palsu.
+3. **Pesanan** — route web `/pesanan-saya` memakai sesi. Belum ada endpoint API
+   untuk membaca pesanan induk/sub-pesanan dari mobile.
+4. **Checkout/pembayaran** — masih berupa form web dan webhook Midtrans. Tidak
+   diimplementasikan di mobile untuk menghindari transaksi palsu.
+5. **CORS web** — belum ada `config/cors.php` di backend.
+
+## Keamanan
+
+- Kata sandi tidak pernah disimpan.
+- Token tidak di-hardcode dan disimpan melalui `flutter_secure_storage`.
+- Tidak ada kredensial database di aplikasi.
+- Flutter tidak mengakses MySQL langsung; semua data melalui Laravel API.
+- Endpoint yang membutuhkan autentikasi memakai `Authorization: Bearer`.
+- Data contoh/dummy tidak dipakai sebagai sumber utama.
+- Log debug tidak mencetak token atau kata sandi.
+
+## Perintah Menjalankan
+
+```bash
+# Terminal 1 — Laravel
+cd "D:\MOBILE(inter)\marketplace-umkm-multi-client"
+php artisan serve --host=0.0.0.0 --port=8000
+
+# Terminal 2 — Flutter (Android Emulator)
+cd "D:\MOBILE(inter)\mobile-rinjani-rental-guide"
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+
+# HP fisik
+flutter run --dart-define=API_BASE_URL=http://<IP-LAN>:8000/api
 ```

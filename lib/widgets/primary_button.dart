@@ -4,8 +4,6 @@ import '../core/app_motion.dart';
 import '../theme/app_colors.dart';
 import 'tactile_press.dart';
 
-/// Tombol utama: permukaan emerald solid, sudut 14, tinggi 56.
-/// Transisi label <-> spinner memakai AnimatedSwitcher (fade + scale halus).
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -29,10 +27,10 @@ class PrimaryButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: AppMotion.fast,
         curve: AppMotion.curve,
-        height: 56,
+        height: 54,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: enabled ? AppColors.accent : AppColors.accentMuted,
+          color: enabled ? AppColors.primary : AppColors.lineStrong,
           borderRadius: BorderRadius.circular(14),
         ),
         child: AnimatedSwitcher(
@@ -43,7 +41,7 @@ class PrimaryButton extends StatelessWidget {
             return FadeTransition(
               opacity: animation,
               child: ScaleTransition(
-                scale: Tween<double>(begin: 0.92, end: 1).animate(animation),
+                scale: Tween<double>(begin: 0.94, end: 1).animate(animation),
                 child: child,
               ),
             );
@@ -66,9 +64,8 @@ class PrimaryButton extends StatelessWidget {
                       label,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 15,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.1,
                       ),
                     ),
                     if (icon != null) ...[

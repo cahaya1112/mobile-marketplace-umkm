@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/app_motion.dart';
 import '../theme/app_colors.dart';
 
-enum BannerTone { error, success, info }
+enum BannerTone { error, success, info, warning }
 
-/// Satu pesan singkat untuk banner. Dioper sebagai `null` saat tidak ada pesan.
 class BannerNotice {
   const BannerNotice(this.message, {this.tone = BannerTone.error});
 
@@ -13,8 +12,6 @@ class BannerNotice {
   final BannerTone tone;
 }
 
-/// Banner notifikasi yang muncul/menghilang dengan fade + geser turun tipis.
-/// AnimatedSize membuat layout di bawahnya ikut bergerak halus (tidak "lompat").
 class AnimatedBanner extends StatelessWidget {
   const AnimatedBanner({super.key, required this.notice});
 
@@ -35,7 +32,7 @@ class AnimatedBanner extends StatelessWidget {
             opacity: animation,
             child: SlideTransition(
               position: Tween<Offset>(
-                begin: const Offset(0, -0.12),
+                begin: const Offset(0, -0.1),
                 end: Offset.zero,
               ).animate(animation),
               child: child,
@@ -60,19 +57,25 @@ class _BannerBody extends StatelessWidget {
     final (Color background, Color border, Color foreground, IconData icon) =
         switch (notice.tone) {
       BannerTone.error => (
-          AppColors.dangerTint,
+          AppColors.dangerSoft,
           AppColors.dangerLine,
           AppColors.danger,
           Icons.error_outline_rounded,
         ),
       BannerTone.success => (
-          AppColors.accentTint,
-          AppColors.accentMuted,
-          AppColors.accent,
+          AppColors.successSoft,
+          AppColors.primarySoft,
+          AppColors.success,
           Icons.check_circle_outline_rounded,
         ),
+      BannerTone.warning => (
+          AppColors.secondarySoft,
+          AppColors.secondary,
+          AppColors.inkBody,
+          Icons.info_outline_rounded,
+        ),
       BannerTone.info => (
-          AppColors.surface,
+          AppColors.surfaceWarm,
           AppColors.line,
           AppColors.inkBody,
           Icons.info_outline_rounded,
@@ -86,7 +89,7 @@ class _BannerBody extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: border),
         ),
         child: Row(

@@ -1,11 +1,11 @@
 {
-    "name": "rinjani_rental_guide",
-    "short_name": "rinjani_rental_guide",
+    "name": "Pasar UMKM",
+    "short_name": "Pasar UMKM",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAEDCD",
+    "theme_color": "#3A5A40",
+    "description": "Marketplace produk UMKM lokal.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
