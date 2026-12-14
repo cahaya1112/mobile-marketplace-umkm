@@ -1,0 +1,35 @@
+{
+    "name": "Pasar UMKM",
+    "short_name": "Pasar UMKM",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#FAEDCD",
+    "theme_color": "#3A5A40",
+    "description": "Marketplace produk UMKM lokal.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

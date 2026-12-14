@@ -1,0 +1,180 @@
+openapi: 3.0.3
+info:
+  title: Marketplace UMKM Multi-Client API
+  version: 1.0.0
+  description: REST API Node.js Express untuk aplikasi Flutter. Website Laravel tidak diubah dalam paket ini.
+servers:
+  - url: http://127.0.0.1:3000/api
+tags:
+  - name: Health
+  - name: Auth
+  - name: Catalog
+  - name: Cart
+  - name: Orders
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Memeriksa server dan koneksi database
+      responses:
+        '200': { description: Server aktif }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Registrasi pembeli
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nama, email, password]
+              properties:
+                nama: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                nomor_telepon: { type: string }
+      responses:
+        '201': { description: Akun dibuat dan token JWT diterbitkan }
+        '409': { description: Email sudah digunakan }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login dan mendapatkan JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Login berhasil }
+        '401': { description: Kredensial salah }
+  /auth/me:
+    get:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Profil pengguna aktif
+      responses:
+        '200': { description: Profil pengguna }
+        '401': { description: Token tidak valid }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Logout (klien menghapus JWT lokal)
+      responses:
+        '200': { description: Logout berhasil }
+  /catalog/produk:
+    get:
+      tags: [Catalog]
+      summary: Daftar produk dengan pencarian dan filter
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: kategori, schema: { type: integer } }
+        - { in: query, name: umkm, schema: { type: integer } }
+        - { in: query, name: page, schema: { type: integer, default: 1 } }
+        - { in: query, name: per_page, schema: { type: integer, default: 12, maximum: 50 } }
+      responses:
+        '200': { description: Daftar produk }
+  /catalog/produk/{id}:
+    get:
+      tags: [Catalog]
+      summary: Detail produk
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Detail produk }
+        '404': { description: Produk tidak ditemukan }
+  /catalog/kategori:
+    get:
+      tags: [Catalog]
+      summary: Daftar kategori
+      responses:
+        '200': { description: Daftar kategori }
+  /catalog/umkm/{id}:
+    get:
+      tags: [Catalog]
+      summary: Detail UMKM
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Detail UMKM }
+  /cart:
+    get:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Melihat keranjang pengguna
+      responses:
+        '200': { description: Isi keranjang }
+  /cart/items:
+    post:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Menambahkan produk ke keranjang
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_produk, jumlah]
+              properties:
+                id_produk: { type: integer }
+                jumlah: { type: integer, minimum: 1 }
+      responses:
+        '201': { description: Item ditambahkan }
+        '409': { description: Stok tidak cukup }
+  /cart/items/{id}:
+    patch:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Mengubah jumlah item
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jumlah]
+              properties:
+                jumlah: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Item diperbarui }
+    delete:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Menghapus item keranjang
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Item dihapus }
+  /orders:
+    get:
+      tags: [Orders]
+      security: [{ bearerAuth: [] }]
+      summary: Riwayat pesanan pembeli
+      responses:
+        '200': { description: Riwayat pesanan }
+  /orders/{id}/status:
+    get:
+      tags: [Orders]
+      security: [{ bearerAuth: [] }]
+      summary: Status pesanan milik pembeli
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Status pesanan }
+        '404': { description: Pesanan tidak ditemukan }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
